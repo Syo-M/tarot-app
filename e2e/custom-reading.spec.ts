@@ -21,8 +21,8 @@ test('カスタマイズ設定で占い、詳細カードまで確認できる',
   await expect(
     page.getByRole('region', { name: 'カードの配置' }).getByRole('listitem'),
   ).toHaveCount(3);
-  await expect(page.getByText('1. 過去')).toBeVisible();
-  await expect(page.getByText('3. これから')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'カードの配置' }).getByText('1. 過去', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'カードの配置' }).getByText('3. これから', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: '今回のリーディング' })).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(3);
 

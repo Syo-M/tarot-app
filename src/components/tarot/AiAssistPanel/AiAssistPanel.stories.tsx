@@ -19,11 +19,11 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const ChatGptLinkCarriesPrompt: Story = {
+export const ChatGptLinkDoesNotCarryPrompt: Story = {
   play: async ({ canvas }) => {
-    const link = canvas.getByRole('link', { name: /ChatGPTで相談する（新しいタブで開きます）/ });
+    const link = canvas.getByRole('link', { name: /ChatGPTを開く（新しいタブで開きます）/ });
 
-    await expect(link).toHaveAttribute('href', expect.stringMatching(/^https:\/\/chatgpt\.com\/\?q=/));
+    await expect(link).toHaveAttribute('href', 'https://chatgpt.com/');
     await expect(link).toHaveAttribute('rel', 'noreferrer');
   },
 };
@@ -38,5 +38,15 @@ export const CopyAnnouncesResult: Story = {
         await expect(canvas.getByRole('status')).toHaveTextContent(/コピー(しました|に失敗しました)/);
       });
     });
+  },
+};
+
+export const PromptPreview: Story = {
+  args: { prompt: samplePrompt + '\n' + '架空の相談内容'.repeat(500) },
+  play: async ({ canvas, args }) => {
+    const link = canvas.getByRole('link', { name: /ChatGPTを開く/ });
+    await expect(link).toHaveAttribute('href', 'https://chatgpt.com/');
+    await userEvent.click(canvas.getByText('コピーする内容を確認する（相談内容を含む）'));
+    await expect(canvas.getByRole('textbox', { name: 'コピーするプロンプト' })).toHaveValue(args.prompt);
   },
 };
