@@ -63,7 +63,7 @@
 | 相談内容入力 | textarea（結果と AI プロンプトに反映） |
 | 気軽に占う | スプレッド・デッキをランダム選択し summary で即占い |
 | シャッフル演出 | 3.2 秒の CSS アニメーション（7 枚カットシャッフル）＋手動スキップ |
-| AI 連携 | プロンプト自動生成（summary/full 別）・クリップボードコピー・ChatGPT 直接リンク（`?q=`） |
+| AI 連携 | プロンプト自動生成（summary/full 別）・クリップボードコピー・ChatGPT の固定外部リンク（相談文はURLに含めない） |
 
 ### 2.3 ディレクトリ構成
 
@@ -175,7 +175,7 @@ fable_skills の各スキル領域と現状の差分。優先度: **高**＝品�
 | UX-4 | 結果画面のカード公開演出 | 結果表示時にカードが順番にめくれる/フェードインする演出 |
 | UX-5 | レスポンシブ微調整 | モバイル実機での余白・タップ領域（44px 目安）・ケルト十字 10 枚表示の見やすさ改善 |
 | UX-6 | 「もう一度占う」の挙動整理 | [ResultPage.tsx:44-45](src/pages/ResultPage/ResultPage.tsx:44) で `onRetry` / `onBackHome` が両方 `resetToHome` で同一挙動。「同じ設定で再シャッフル」への変更を検討 |
-| UX-7 | 空状態・エラー状態の明確化 | クリップボード失敗時の案内改善、`?q=` URL が長すぎる場合のフォールバック |
+| UX-7 | 空状態・エラー状態の明確化 | クリップボード失敗時の案内改善、手動コピー可能なプレビュー |
 
 ---
 
@@ -204,7 +204,7 @@ fable_skills の各スキル領域と現状の差分。優先度: **高**＝品�
 
 | # | 要件 | 対象 |
 | --- | --- | --- |
-| S-1 | ChatGPT URL 構築を `new URL()` ベースに変更し、ベース URL 固定・パラメータは `searchParams` で付与（現状の文字列連結 + `encodeURIComponent` でも実害はないが、規約準拠形へ） | [AiAssistPanel.tsx:11-12](src/components/tarot/AiAssistPanel/AiAssistPanel.tsx:11) |
+| S-1 | ChatGPT へのリンクは固定 URL のみに変更。相談文とカード結果はコピー操作で渡し、URL のクエリには含めない（旧 URL 自動入力仕様を置き換え） | [AiAssistPanel.tsx:11-12](src/components/tarot/AiAssistPanel/AiAssistPanel.tsx:11) |
 | S-2 | secrets のバンドル/ログ非混入の継続確認（現状 secrets なし。gitleaks を CI に導入して機械的に担保） | CI |
 | S-3 | `dangerouslySetInnerHTML` 不使用の継続（ESLint ルールで機械的に禁止） | ESLint 設定 |
 | S-4 | 依存追加時の審査フロー（fable_skills の `dependency-vetter` エージェント）に従う | 運用 |
