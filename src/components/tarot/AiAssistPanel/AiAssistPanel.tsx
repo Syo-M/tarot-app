@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PrimaryButton } from '../../common/PrimaryButton/PrimaryButton';
 import styles from './AiAssistPanel.module.css';
 
@@ -8,23 +8,17 @@ interface AiAssistPanelProps {
 
 const CHATGPT_BASE_URL = 'https://chatgpt.com/';
 
-// URL は new URL + searchParams で組み立てる（文字列連結による URL 構築を避ける）
-const buildChatGptUrl = (prompt: string): string => {
-    const url = new URL(CHATGPT_BASE_URL);
-    url.searchParams.set('q', prompt);
-    return url.toString();
-};
-
 type CopyStatus = 'idle' | 'copied' | 'failed';
 
 const copyStatusMessageMap: Record<CopyStatus, string> = {
     idle: '',
-    copied: 'プロンプトをコピーしました。',
-    failed: 'コピーに失敗しました。プロンプトを手動で選択してコピーしてください。',
+    copied: 'プロンプトをコピーしました。開いたAIの入力欄に貼り付けてください。',
+    failed: 'コピーに失敗しました。下のプロンプトを手動で選択してコピーしてください。',
 };
 
 export const AiAssistPanel = ({ prompt }: AiAssistPanelProps) => {
     const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
+    const previewRef = useRef<HTMLDetailsElement>(null);
 
     // 通知は数秒後に自動で消す（タイマーとの同期）
     useEffect(() => {
@@ -45,26 +39,22 @@ export const AiAssistPanel = ({ prompt }: AiAssistPanelProps) => {
         try {
             await navigator.clipboard.writeText(prompt);
             setCopyStatus('copied');
-        } catch (error) {
-            console.error(error);
+        } catch {
             setCopyStatus('failed');
+            if (previewRef.current) {
+                previewRef.current.open = true;
+            }
         }
     };
-
-    const chatGptUrl = buildChatGptUrl(prompt);
-
-    // ケルト十字など長大なプロンプトは URL で渡しきれないことがある
-    const isLongPrompt = chatGptUrl.length > 6000;
 
     return (
         <section className={styles.panel}>
             <div className={styles.header}>
                 <h2 className={styles.title}>AIで相談する</h2>
                 <p className={styles.description}>
-                    ChatGPT以外の生成AIで占う場合は「プロンプトをコピー」ボタンを押して、使用したい生成AIサービスにコピーしたプロンプトを貼り付けて使用してください。
+                    「プロンプトをコピー」を押し、ChatGPTやお好みの生成AIの入力欄に貼り付けてください。
                     <br />
-                    <br />
-                    「Chat GPTで相談する」ボタンを押せば、プロンプトが入力された状態でChat GPTを開くことができます。
+                    相談内容はURLに含めず、貼り付ける内容を自分で確認してから送信できます。
                 </p>
             </div>
 
@@ -72,20 +62,25 @@ export const AiAssistPanel = ({ prompt }: AiAssistPanelProps) => {
                 <PrimaryButton onClick={() => void handleCopyPrompt()}>プロンプトをコピー</PrimaryButton>
                 <a
                     className={styles.linkButton}
-                    href={chatGptUrl}
+                    href={CHATGPT_BASE_URL}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label="ChatGPTで相談する（新しいタブで開きます）"
+                    aria-label="ChatGPTを開く（新しいタブで開きます）"
                 >
-                    ChatGPTで相談する
+                    ChatGPTを開く
                 </a>
             </div>
 
-            {isLongPrompt ? (
-                <p className={styles.note}>
-                    プロンプトが長いため、リンクから開けない場合は「プロンプトをコピー」で貼り付けてご利用ください。
-                </p>
-            ) : null}
+            <details ref={previewRef} className={styles.preview}>
+                <summary>コピーする内容を確認する（相談内容を含む）</summary>
+                <textarea
+                    className={styles.promptText}
+                    aria-label="コピーするプロンプト"
+                    value={prompt}
+                    readOnly
+                    rows={7}
+                />
+            </details>
 
             {/* コピー結果をスクリーンリーダーにも通知する（aria-live: 常時 DOM に存在） */}
             <p className={styles.copyStatus} role="status">
